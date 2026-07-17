@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
+    <title>PixelCraft Mega Studio</title>
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        /* ── Reset & base ── */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            transition: background 0.25s ease, color 0.2s ease;
+            min-height: 100vh;
+            background: #f5f7fb;
+            color: #1e293b;
+            padding-bottom: 80px;
+        }
+        .dark body {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 8px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+
+        .theme-btn {
+            transition: transform 0.2s ease;
+        }
+        .theme-btn:hover {
+            transform: scale(1.08);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.02);
+            transition: background 0.25s ease, border 0.25s ease, box-shadow 0.25s ease;
+        }
+        .dark .card {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .dropzone {
+            border: 2.5px dashed #cbd5e1;
+            border-radius: 18px;
+            transition: all 0.25s ease;
+            cursor: pointer;
+            background: rgba(241, 245, 249, 0.4);
+            min-height: 160px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .dark .dropzone {
+            border-color: #334155;
+            background: rgba(30, 41, 59, 0.3);
+        }
+        .dropzone.dragover {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.08);
+            transform: scale(1.005);
+        }
+        .dark .dropzone.dragover {
+            border-color: #60a5fa;
+            background: rgba(96, 165, 250, 0.08);
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 280px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            transform: translateX(-100%);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 1000;
+            padding: 24px 16px;
+            overflow-y: auto;
+            box-shadow: 4px 0 40px rgba(0, 0, 0, 0.06);
+        }
+        .dark .drawer {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 4px 0 40px rgba(0, 0, 0, 0.4);
+        }
+        .drawer.open {
+            transform: translateX(0);
+        }
+        .drawer-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .drawer-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 env(safe-area-inset-bottom, 10px) 0;
+            z-index: 500;
+            box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.04);
+        }
+        .dark .bottom-nav {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .bottom-nav button {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: #64748b;
+            background: none;
+            border: none;
+            padding: 4px 12px;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            gap: 2px;
+            min-width: 60px;
+        }
+        .dark .bottom-nav button {
+            color: #94a3b8;
+        }
+        .bottom-nav button.active {
+            color: #3b82f6;
+        }
+        .dark .bottom-nav button.active {
+            color: #60a5fa;
+        }
+        .bottom-nav button i {
+            font-size: 20px;
+        }
+
+        .module-panel {
+            display: none;
+            animation: fadeSlide 0.3s ease;
+        }
+        .module-panel.active {
+            display: block;
+        }
+        @keyframes fadeSlide {
+            0% {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ── Crop canvas container ── */
+        .crop-container {
+            position: relative;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #e2e8f0;
+            min-height: 320px;
+        }
+        .dark .crop-container {
+            background: #1e293b;
+        }
+        .crop-container canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            touch-action: none;
+        }
+        .crop-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            touch-action: none;
+        }
+        .crop-box {
+            position: absolute;
+            border: 2.5px solid #3b82f6;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+            pointer-events: auto;
+            touch-action: none;
+            cursor: grab;
+            border-radius: 4px;
+            z-index: 10;
+        }
+        .crop-box .handle {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: #3b82f6;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            pointer-events: auto;
+            touch-action: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+            z-index: 20;
+        }
+        .crop-box .handle.nw {
+            top: -9px;
+            left: -9px;
+            cursor: nw-resize;
+        }
+        .crop-box .handle.ne {
+            top: -9px;
+            right: -9px;
+            cursor: ne-resize;
+        }
+        .crop-box .handle.sw {
+            bottom: -9px;
+            left: -9px;
+            cursor: sw-resize;
+        }
+        .crop-box .handle.se {
+            bottom: -9px;
+            right: -9px;
+            cursor: se-resize;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 4px;
+            background: #e2e8f0;
+            outline: none;
+            transition: background 0.2s;
+        }
+        .dark input[type="range"] {
+            background: #334155;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+            transition: transform 0.15s;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            border: 2px solid #fff;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: #fff;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.25);
+        }
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+        }
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        .btn-secondary {
+            background: rgba(241, 245, 249, 0.7);
+            color: #1e293b;
+            border: 1px solid rgba(203, 213, 225, 0.5);
+            padding: 10px 22px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .dark .btn-secondary {
+            background: rgba(30, 41, 59, 0.6);
+            color: #e2e8f0;
+            border-color: rgba(71, 85, 105, 0.5);
+        }
+        .btn-secondary:hover {
+            background: rgba(226, 232, 240, 0.8);
+        }
+        .dark .btn-secondary:hover {
+            background: rgba(51, 65, 85, 0.7);
+        }
+
+        .preset-badge {
+            font-size: 0.7rem;
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .dark .preset-badge {
+            background: rgba(59, 130, 246, 0.18);
+            color: #60a5fa;
+        }
+
+        .file-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 6px 12px;
+        }
+
+        @media (min-width: 768px) {
+            .bottom-nav {
+                display: none;
+            }
+            body {
+                padding-bottom: 0;
+            }
+            .drawer {
+                transform: translateX(0);
+                position: sticky;
+                top: 0;
+                height: 100vh;
+                width: 240px;
+                border-right: 1px solid rgba(203, 213, 225, 0.3);
+                box-shadow: none;
+                border-radius: 0;
+                padding: 28px 14px;
+                flex-shrink: 0;
+            }
+            .dark .drawer {
+                border-right: 1px solid rgba(255, 255, 255, 0.05);
+            }
+            .drawer-overlay {
+                display: none !important;
+            }
+            .desktop-layout {
+                display: flex;
+                min-height: 100vh;
+            }
+            .main-content {
+                flex: 1;
+                padding: 32px 36px 40px 36px;
+                max-width: 1000px;
+                margin: 0 auto;
+            }
+        }
+        @media (max-width: 767px) {
+            .desktop-layout {
+                display: block;
+            }
+            .main-content {
+                padding: 16px 14px 100px 14px;
+            }
+            .drawer {
+                width: 270px;
+                padding: 20px 14px;
+            }
+            .card {
+                border-radius: 16px;
+                padding: 18px !important;
+            }
+            .btn-primary {
+                padding: 10px 20px;
+                font-size: 0.85rem;
+                width: 100%;
+                justify-content: center;
+            }
+            .btn-secondary {
+                padding: 8px 16px;
+                font-size: 0.8rem;
+                width: 100%;
+                justify-content: center;
+            }
+            .crop-box .handle {
+                width: 22px;
+                height: 22px;
+            }
+            .crop-box .handle.nw {
+                top: -11px;
+                left: -11px;
+            }
+            .crop-box .handle.ne {
+                top: -11px;
+                right: -11px;
+            }
+            .crop-box .handle.sw {
+                bottom: -11px;
+                left: -11px;
+            }
+            .crop-box .handle.se {
+                bottom: -11px;
+                right: -11px;
+            }
+        }
+
+        .meme-canvas-wrap {
+            background: #0f172a;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            min-height: 200px;
+        }
+        .meme-canvas-wrap canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2.5px solid rgba(255, 255, 255, 0.2);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .ad-placeholder {
+            background: rgba(241, 245, 249, 0.4);
+            border-radius: 14px;
+            border: 1.5px dashed #cbd5e1;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .dark .ad-placeholder {
+            background: rgba(30, 41, 59, 0.3);
+            border-color: #334155;
+            color: #64748b;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #1e293b;
+            color: #f1f5f9;
+            padding: 12px 24px;
+            border-radius: 14px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 2000;
+            max-width: 90vw;
+            text-align: center;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .dark .toast {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        @media (min-width: 768px) {
+            .toast {
+                bottom: 40px;
+            }
+        }
+
+        .dark input,
+        .dark select,
+        .dark textarea {
+            background: #1e293b;
+            color: #e2e8f0;
+            border-color: #334155;
+        }
+        .dark input:focus,
+        .dark select:focus,
+        .dark textarea:focus {
+            border-color: #3b82f6;
+            outline: none;
+            ring: 2px solid #3b82f6;
+        }
+        input,
+        select,
+        textarea {
+            background: #fff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.9rem;
+            transition: border 0.2s, box-shadow 0.2s;
+            width: 100%;
+            font-family: inherit;
+        }
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+            outline: none;
+        }
+        label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #475569;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .dark label {
+            color: #94a3b8;
+        }
+        .form-group {
+            margin-bottom: 14px;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        @media (max-width: 480px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .seg-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            background: rgba(241, 245, 249, 0.6);
+            border-radius: 14px;
+            padding: 4px;
+        }
+        .dark .seg-tabs {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        .seg-tab {
+            border: none;
+            background: transparent;
+            padding: 9px 6px;
+            border-radius: 11px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .dark .seg-tab {
+            color: #94a3b8;
+        }
+        .seg-tab.active {
+            background: #fff;
+            color: #4f46e5;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+        .dark .seg-tab.active {
+            background: #334155;
+            color: #a5b4fc;
+        }
+        .resize-mode-panel {
+            display: none;
+        }
+        .resize-mode-panel.active {
+            display: block;
+        }
+
+        .unit-chips {
+            display: inline-flex;
+            background: rgba(241, 245, 249, 0.7);
+            border-radius: 10px;
+            padding: 3px;
+            gap: 2px;
+        }
+        .dark .unit-chips {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        .unit-chip {
+            border: none;
+            background: transparent;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .dark .unit-chip {
+            color: #94a3b8;
+        }
+        .unit-chip.active {
+            background: #4f46e5;
+            color: #fff;
+        }
+
+        .weight-toggle {
+            display: inline-flex;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1.5px solid #e2e8f0;
+        }
+        .dark .weight-toggle {
+            border-color: #334155;
+        }
+        .weight-toggle button {
+            border: none;
+            background: #fff;
+            padding: 0 14px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            height: 30px;
+        }
+        .dark .weight-toggle button {
+            background: #1e293b;
+            color: #94a3b8;
+        }
+        .weight-toggle button.active {
+            background: #4f46e5;
+            color: #fff;
+        }
+
+        .field-hint {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+        .dark .field-hint {
+            color: #64748b;
+        }
+
+        .social-preset-btn {
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 10px 12px;
+            text-align: left;
+            background: #fff;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .dark .social-preset-btn {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        .social-preset-btn:hover {
+            border-color: #a5b4fc;
+        }
+        .social-preset-btn.active {
+            border-color: #4f46e5;
+            background: rgba(79, 70, 229, 0.06);
+        }
+        .dark .social-preset-btn.active {
+            background: rgba(79, 70, 229, 0.15);
+        }
+        .social-preset-btn .name {
+            font-weight: 700;
+            font-size: 0.82rem;
+        }
+        .social-preset-btn .dims {
+            font-size: 0.72rem;
+            color: #94a3b8;
+        }
+        .social-group-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #a5b4fc;
+            margin: 14px 0 8px;
+        }
+        .social-group-label:first-child {
+            margin-top: 0;
+        }
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 8px;
+        }
+
+        .note-tip {
+            background: rgba(79, 70, 229, 0.06);
+            border: 1px solid rgba(79, 70, 229, 0.15);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.78rem;
+            color: #4338ca;
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+        }
+        .dark .note-tip {
+            background: rgba(129, 140, 248, 0.1);
+            border-color: rgba(129, 140, 248, 0.2);
+            color: #a5b4fc;
+        }
+
+        /* ── Number input fix ── */
+        input[type="text"].num-input {
+            -moz-appearance: textfield;
+        }
+        input[type="text"].num-input::-webkit-outer-spin-button,
+        input[type="text"].num-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ─── TOAST ─── -->
+    <div id="toast" class="toast"></div>
+
+    <!-- ─── DRAWER OVERLAY ─── -->
+    <div id="drawerOverlay" class="drawer-overlay"></div>
+
+    <!-- ─── DESKTOP LAYOUT ─── -->
+    <div class="desktop-layout">
+
+        <!-- ─── SIDEBAR DRAWER ─── -->
+        <aside id="drawer" class="drawer">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-blue-500/25">
+                    P
+                </div>
+                <div>
+                    <div class="font-bold text-lg tracking-tight">PixelCraft</div>
+                    <div class="text-[10px] font-medium text-blue-500 tracking-wider uppercase">Mega Studio</div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-slate-100/60 dark:bg-slate-800/40 rounded-2xl px-4 py-2.5 mb-5">
+                <span class="text-sm font-medium text-slate-600 dark:text-slate-300"><i class="fa-regular fa-moon mr-2"></i>Theme</span>
+                <button id="themeToggle" class="theme-btn w-10 h-10 rounded-xl bg-white dark:bg-slate-700 shadow-sm flex items-center justify-center text-slate-700 dark:text-slate-200 border border-slate-200/60 dark:border-slate-600/40">
+                    <i id="themeIcon" class="fa-regular fa-moon"></i>
+                </button>
+            </div>
+
+            <nav class="space-y-1.5">
+                <button class="nav-link w-full text-left px-4 py-3 rounded-xl font-medium text-sm flex items-center gap-3 transition-all hover:bg-blue-50 dark:hover:bg-slate-800/50 text-slate-600 dark:text-slate-300" data-module="load">
+                    <i class="fa-solid fa-folder-open w-5 text-center text-blue-500"></i> Load Image
+                </button>
+                <button class="nav-link w-full text-left px-4 py-3 rounded-xl font-medium text-sm flex items-center gap-3 transition-all hover:bg-blue-50 dark:hover:bg-slate-800/50 text-slate-600 dark:text-slate-300" data-module="resize">
+                    <i class="fa-solid fa-expand w-5 text-center text-indigo-500"></i> Resizer
+                </button>
+                <button class="nav-link w-full text-left px-4 py-3 rounded-xl font-medium text-sm flex items-center gap-3 transition-all hover:bg-blue-50 dark:hover:bg-slate-800/50 text-slate-600 dark:text-slate-300" data-module="crop">
+                    <i class="fa-solid fa-crop w-5 text-center text-emerald-500"></i> Crop
+                </button>
+                <button class="nav-link w-full text-left px-4 py-3 rounded-xl font-medium text-sm flex items-center gap-3 transition-all hover:bg-blue-50 dark:hover:bg-slate-800/50 text-slate-600 dark:text-slate-300" data-module="compress">
+                    <i class="fa-solid fa-compress w-5 text-center text-amber-500"></i> Compressor
+                </button>
+                <button class="nav-link w-full text-left px-4 py-3 rounded-xl font-medium text-sm flex items-center gap-3 transition-all hover:bg-blue-50 dark:hover:bg-slate-800/50 text-slate-600 dark:text-slate-300" data-module="convert">
+                    <i class="fa-solid fa-arrows-rotate w-5 text-center text-rose-500"></i> Converter
+                </button>
+                <button class="nav-link w-full text-left px-4 py-3 rounded-xl font-medium text-sm flex items-center gap-3 transition-all hover:bg-blue-50 dark:hover:bg-slate-800/50 text-slate-600 dark:text-slate-300" data-module="meme">
+                    <i class="fa-solid fa-face-smile w-5 text-center text-purple-500"></i> Meme
+                </button>
+            </nav>
+
+            <div class="mt-auto pt-6 border-t border-slate-200/50 dark:border-slate-700/50">
+                <a href="#" target="_blank" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 font-medium text-sm hover:bg-amber-100 dark:hover:bg-amber-900/30 transition">
+                    <i class="fa-solid fa-mug-saucer text-lg"></i> Buy Me a Coffee
+                </a>
+                <div class="mt-3 ad-placeholder text-xs px-4 py-3">
+                    <i class="fa-regular fa-rectangle-ad mr-2"></i> Ad Unit — 300×250
+                </div>
+            </div>
+        </aside>
+
+        <!-- ─── MAIN CONTENT ─── -->
+        <main class="main-content">
+
+            <!-- ─── MODULE: LOAD ─── -->
+            <section id="module-load" class="module-panel active">
+                <h2 class="text-2xl font-bold tracking-tight mb-1 flex items-center gap-2">
+                    <i class="fa-solid fa-folder-open text-blue-500"></i> Load Image
+                </h2>
+                <p class="text-slate-500 dark:text-slate-400 text-sm mb-5">Drag &amp; drop or browse to start editing.</p>
+
+                <div class="card p-6">
+                    <div id="dropzone" class="dropzone p-8 text-center">
+                        <i class="fa-regular fa-cloud-arrow-up text-4xl text-slate-400 dark:text-slate-500 mb-3"></i>
+                        <p class="font-medium text-slate-600 dark:text-slate-300">Drop your image here</p>
+                        <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">or click to browse</p>
+                        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/heic" class="hidden" />
+                    </div>
+
+                    <div id="fileInfo" class="mt-4 hidden">
+                        <div class="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-4">
+                            <div class="flex items-center gap-3 mb-2">
+                                <i class="fa-regular fa-circle-check text-emerald-500 text-xl"></i>
+                                <span id="fileName" class="font-semibold text-sm truncate">image.png</span>
+                                <span id="fileSize" class="text-xs text-slate-500 dark:text-slate-400 ml-auto">0 KB</span>
+                            </div>
+                            <div class="file-info-grid text-sm text-slate-600 dark:text-slate-300">
+                                <span><span class="text-slate-400 dark:text-slate-500">Format</span> <span id="fileFormat" class="font-medium">—</span></span>
+                                <span><span class="text-slate-400 dark:text-slate-500">Dimensions</span> <span id="fileDims" class="font-medium">—</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 ad-placeholder text-sm py-4 px-4">
+                    <i class="fa-regular fa-rectangle-ad mr-2"></i> Ad Unit — 728×90
+                </div>
+            </section>
+
+            <!-- ─── MODULE: RESIZE ─── -->
+            <section id="module-resize" class="module-panel">
+                <h2 class="text-2xl font-bold tracking-tight mb-1 flex items-center gap-2">
+                    <i class="fa-solid fa-expand text-indigo-500"></i> Image Resizer
+                </h2>
+                <p class="text-slate-500 dark:text-slate-400 text-sm mb-5">Resize by exact measurement, by percentage, or to a ready-made social media format.</p>
+
+                <div class="card p-6 space-y-5">
+
+                    <div class="seg-tabs" id="resizeModeTabs">
+                        <button class="seg-tab active" data-mode="exact"><i class="fa-solid fa-ruler-combined"></i> Exact Size</button>
+                        <button class="seg-tab" data-mode="percent"><i class="fa-solid fa-percent"></i> Percentage</button>
+                        <button class="seg-tab" data-mode="social"><i class="fa-solid fa-share-nodes"></i> Social Media</button>
+                    </div>
+
+                    <!-- MODE: EXACT SIZE -->
+                    <div class="resize-mode-panel active" data-mode-panel="exact">
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="mb-0">Unit</label>
+                            <div class="unit-chips" id="unitChips">
+                                <button class="unit-chip active" data-unit="px">px</button>
+                                <button class="unit-chip" data-unit="cm">cm</button>
+                                <button class="unit-chip" data-unit="mm">mm</button>
+                                <button class="unit-chip" data-unit="in">in</button>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label id="widthLabel">Width (px)</label>
+                                <input type="text" id="resizeWidth" value="800" class="num-input" inputmode="decimal" />
+                            </div>
+                            <div class="form-group">
+                                <label id="heightLabel">Height (px)</label>
+                                <input type="text" id="resizeHeight" value="600" class="num-input" inputmode="decimal" />
+                            </div>
+                        </div>
+
+                        <div class="form-group" id="dpiGroup" style="display:none;">
+                            <label>Resolution (DPI) <span class="text-slate-400 font-normal">— 96 for screen, 300 for print</span></label>
+                            <input type="text" id="dpiInput" value="300" class="num-input" inputmode="decimal" />
+                        </div>
+
+                        <p class="field-hint" id="pxEquivalentHint">= 800 × 600 px</p>
+
+                        <label class="flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300 cursor-pointer mt-3">
+                            <input type="checkbox" id="lockAspect" checked class="w-4 h-4 accent-blue-500" /> Lock aspect ratio
+                        </label>
+                    </div>
+
+                    <!-- MODE: PERCENTAGE -->
+                    <div class="resize-mode-panel" data-mode-panel="percent">
+                        <div class="flex items-center gap-3">
+                            <input type="range" id="scalePercent" min="10" max="200" value="100" class="flex-1" />
+                            <span id="scalePercentLabel" class="text-sm font-semibold w-14 text-center">100%</span>
+                        </div>
+                        <p class="field-hint" id="percentEquivalentHint">Load an image to see the resulting pixel size.</p>
+                    </div>
+
+                    <!-- MODE: SOCIAL MEDIA -->
+                    <div class="resize-mode-panel" data-mode-panel="social">
+                        <div id="socialPresetContainer"></div>
+                        <p class="field-hint mt-2">Sizes match current platform guidelines closely, but platforms may re-compress images after upload.</p>
+                    </div>
+
+                    <!-- Shared output controls -->
+                    <div class="border-t border-slate-200/70 dark:border-slate-700/50 pt-4 space-y-4">
+                        <div class="form-group mb-0">
+                            <label>Output Format</label>
+                            <select id="resizeOutputFormat" class="cursor-pointer">
+                                <option value="jpeg">JPEG (smallest, no transparency)</option>
+                                <option value="png">PNG (keeps transparency)</option>
+                                <option value="webp">WebP (modern, efficient)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group mb-0">
+                            <div class="flex items-center justify-between">
+                                <label class="mb-0">Target File Size <span class="text-slate-400 font-normal">(optional)</span></label>
+                                <div class="weight-toggle" id="resizeWeightToggle">
+                                    <button data-weight-unit="KB" class="active">KB</button>
+                                    <button data-weight-unit="MB">MB</button>
+                                </div>
+                            </div>
+                            <input type="text" id="resizeTargetSize" placeholder="e.g. 50" class="num-input mt-2" inputmode="decimal" />
+                            <p class="field-hint">Leave blank to export at high quality. Only applies to JPEG/WebP — PNG is lossless.</p>
+                        </div>
+                    </div>
+
+                    <button id="resizeBtn" class="btn-primary w-full md:w-auto">
+                        <i class="fa-solid fa-arrow-right-to-bracket"></i> Resize &amp; Download
+                    </button>
+                </div>
+            </section>
+
+            <!-- ─── MODULE: CROP ─── -->
+            <section id="module-crop" class="module-panel">
+                <h2 class="text-2xl font-bold tracking-tight mb-1 flex items-center gap-2">
+                    <i class="fa-solid fa-crop text-emerald-500"></i> Crop Engine
+                </h2>
+                <p class="text-slate-500 dark:text-slate-400 text-sm mb-5">Drag the box or its handles to select your crop area.</p>
+
+                <div class="card p-6 space-y-4">
+                    <div class="flex flex-wrap gap-2">
+                        <button class="crop-preset btn-secondary text-sm px-4 py-2 active" data-ratio="free">Free</button>
+                        <button class="crop-preset btn-secondary text-sm px-4 py-2" data-ratio="1:1">1:1 Square</button>
+                        <button class="crop-preset btn-secondary text-sm px-4 py-2" data-ratio="16:9">16:9</button>
+                        <button class="crop-preset btn-secondary text-sm px-4 py-2" data-ratio="4:5">4:5 Portrait</button>
+                        <button class="crop-preset btn-secondary text-sm px-4 py-2" data-ratio="3:2">3:2</button>
+                    </div>
+
+                    <div class="crop-container" id="cropContainer">
+                        <canvas id="cropCanvas"></canvas>
+                        <div class="crop-overlay" id="cropOverlay">
+                            <div class="crop-box" id="cropBox">
+                                <div class="handle nw" data-handle="nw"></div>
+                                <div class="handle ne" data-handle="ne"></div>
+                                <div class="handle sw" data-handle="sw"></div>
+                                <div class="handle se" data-handle="se"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="cropBtn" class="btn-primary w-full md:w-auto">
+                        <i class="fa-solid fa-crop"></i> Apply Crop &amp; Download
+                    </button>
+                </div>
+            </section>
+
+            <!-- ─── MODULE: COMPRESS ─── -->
+            <section id="module-compress" class="module-panel">
+                <h2 class="text-2xl font-bold tracking-tight mb-1 flex items-center gap-2">
+                    <i class="fa-solid fa-compress text-amber-500"></i> File Compressor
+                </h2>
+                <p class="text-slate-500 dark:text-slate-400 text-sm mb-5">Adjust quality or set a strict KB limit.</p>
+
+                <div class="card p-6 space-y-5">
+                    <div class="form-group">
+                        <div class="flex justify-between">
+                            <label>Quality</label>
+                            <span id="qualityLabel" class="font-medium text-sm">85%</span>
+                        </div>
+                        <input type="range" id="qualitySlider" min="5" max="100" value="85" class="w-full" />
+                    </div>
+
+                    <div class="form-group">
+                        <div class="flex items-center justify-between">
+                            <label class="mb-0">Strict Target File Weight</label>
+                            <div class="weight-toggle" id="compressWeightToggle">
+                                <button data-weight-unit="KB" class="active">KB</button>
+                                <button data-weight-unit="MB">MB</button>
+                            </div>
+                        </div>
+                        <div class="flex gap-3 items-center mt-2">
+                            <input type="text" id="targetKb" placeholder="e.g. 50" class="num-input flex-1" inputmode="decimal" />
+                            <button id="compressStrictBtn" class="btn-secondary text-sm whitespace-nowrap">
+                                <i class="fa-solid fa-bullseye"></i> Hit Target
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Local binary-search compression (up to 15 tries) lands the file at or under this ceiling.</p>
+                    </div>
+
+                    <button id="compressBtn" class="btn-primary w-full md:w-auto">
+                        <i class="fa-solid fa-compress"></i> Compress &amp; Download
+                    </button>
+                </div>
+            </section>
+
+            <!-- ─── MODULE: CONVERT ─── -->
+            <section id="module-convert" class="module-panel">
+                <h2 class="text-2xl font-bold tracking-tight mb-1 flex items-center gap-2">
+                    <i class="fa-solid fa-arrows-rotate text-rose-500"></i> Format Converter
+                </h2>
+                <p class="text-slate-500 dark:text-slate-400 text-sm mb-5">Transpile to JPG, PNG, or WebP.</p>
+
+                <div class="card p-6 space-y-4">
+                    <div class="form-group">
+                        <label>Target Format</label>
+                        <select id="convertFormat" class="cursor-pointer">
+                            <option value="jpeg">JPEG / JPG</option>
+                            <option value="png">PNG (alpha preserved)</option>
+                            <option value="webp">WebP (modern)</option>
+                        </select>
+                        <p id="convertHint" class="text-xs text-amber-500 dark:text-amber-400 mt-1 hidden">
+                            <i class="fa-solid fa-triangle-exclamation mr-1"></i> PNG → JPEG will render a white background.
+                        </p>
+                    </div>
+
+                    <button id="convertBtn" class="btn-primary w-full md:w-auto">
+                        <i class="fa-solid fa-arrows-rotate"></i> Convert &amp; Download
+                    </button>
+                </div>
+            </section>
+
+            <!-- ─── MODULE: MEME ─── -->
+            <section id="module-meme" class="module-panel">
+                <h2 class="text-2xl font-bold tracking-tight mb-1 flex items-center gap-2">
+                    <i class="fa-solid fa-face-smile text-purple-500"></i> Meme Generator
+                </h2>
+                <p class="text-slate-500 dark:text-slate-400 text-sm mb-5">Add bold captions top and bottom.</p>
+
+                <div class="card p-6 space-y-4">
+                    <div class="form-group">
+                        <label>Top Caption</label>
+                        <input type="text" id="memeTop" placeholder="TOP TEXT" class="uppercase" />
+                    </div>
+                    <div class="form-group">
+                        <label>Bottom Caption</label>
+                        <input type="text" id="memeBottom" placeholder="BOTTOM TEXT" class="uppercase" />
+                    </div>
+
+                    <div class="meme-canvas-wrap">
+                        <canvas id="memeCanvas"></canvas>
+                    </div>
+
+                    <button id="memeBtn" class="btn-primary w-full md:w-auto">
+                        <i class="fa-solid fa-face-smile"></i> Generate Meme &amp; Download
+                    </button>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ─── BOTTOM NAV (mobile) ─── -->
+    <nav class="bottom-nav" id="bottomNav">
+        <button data-module="load" class="active"><i class="fa-solid fa-folder-open"></i><span>Load</span></button>
+        <button data-module="resize"><i class="fa-solid fa-expand"></i><span>Resize</span></button>
+        <button data-module="crop"><i class="fa-solid fa-crop"></i><span>Crop</span></button>
+        <button data-module="compress"><i class="fa-solid fa-compress"></i><span>Compress</span></button>
+        <button data-module="convert"><i class="fa-solid fa-arrows-rotate"></i><span>Convert</span></button>
+        <button data-module="meme"><i class="fa-solid fa-face-smile"></i><span>Meme</span></button>
+    </nav>
+
+    <!-- ─── JAVASCRIPT ─── -->
+    <script>
+        (function() {
+            'use strict';
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  1.  THEME ENGINE
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            const THEME_KEY = 'pixelcraft-theme';
+            let currentTheme = localStorage.getItem(THEME_KEY) || 'system';
+
+            function applyTheme(theme) {
+                const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)')
+                    .matches);
+                document.documentElement.classList.toggle('dark', isDark);
+                const icon = document.getElementById('themeIcon');
+                if (isDark) {
+                    icon.className = 'fa-regular fa-sun';
+                } else {
+                    icon.className = 'fa-regular fa-moon';
+                }
+                currentTheme = theme;
+                localStorage.setItem(THEME_KEY, theme);
+            }
+
+            function cycleTheme() {
+                const map = { light: 'dark', dark: 'system', system: 'light' };
+                applyTheme(map[currentTheme] || 'light');
+            }
+
+            applyTheme(currentTheme);
+            document.getElementById('themeToggle').addEventListener('click', cycleTheme);
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+                if (currentTheme === 'system') applyTheme('system');
+            });
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  2.  TOAST
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            const toastEl = document.getElementById('toast');
+            let toastTimer = null;
+
+            function showToast(msg, duration = 3000) {
+                toastEl.textContent = msg;
+                toastEl.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toastEl.classList.remove('show'), duration);
+            }
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  3.  NAVIGATION
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            const modules = ['load', 'resize', 'crop', 'compress', 'convert', 'meme'];
+            let currentModule = 'load';
+
+            function navigateTo(mod) {
+                if (!mod || !modules.includes(mod)) return;
+                currentModule = mod;
+                document.querySelectorAll('.module-panel').forEach(el => el.classList.remove('active'));
+                const panel = document.getElementById('module-' + mod);
+                if (panel) panel.classList.add('active');
+                document.querySelectorAll('.nav-link').forEach(el => {
+                    el.classList.toggle('bg-blue-50', el.dataset.module === mod);
+                    el.classList.toggle('dark:bg-slate-800/50', el.dataset.module === mod);
+                    el.classList.toggle('text-blue-600', el.dataset.module === mod);
+                    el.classList.toggle('dark:text-blue-400', el.dataset.module === mod);
+                    el.classList.toggle('text-slate-600', el.dataset.module !== mod);
+                    el.classList.toggle('dark:text-slate-300', el.dataset.module !== mod);
+                });
+                document.querySelectorAll('#bottomNav button').forEach(el => {
+                    el.classList.toggle('active', el.dataset.module === mod);
+                });
+                closeDrawer();
+                if (mod === 'crop') setTimeout(initCrop, 50);
+                if (mod === 'meme') setTimeout(renderMemePreview, 80);
+            }
+
+            document.querySelectorAll('.nav-link').forEach(btn => {
+                btn.addEventListener('click', () => navigateTo(btn.dataset.module));
+            });
+            document.querySelectorAll('#bottomNav button').forEach(btn => {
+                btn.addEventListener('click', () => navigateTo(btn.dataset.module));
+            });
+
+            const drawer = document.getElementById('drawer');
+            const overlay = document.getElementById('drawerOverlay');
+
+            function openDrawer() { drawer.classList.add('open');
+                overlay.classList.add('active'); }
+
+            function closeDrawer() { drawer.classList.remove('open');
+                overlay.classList.remove('active'); }
+
+            const mainContent = document.querySelector('.main-content');
+            const headerToggle = document.createElement('div');
+            headerToggle.className =
+                'md:hidden flex items-center gap-3 mb-4 sticky top-0 z-40 bg-[#f5f7fb] dark:bg-[#0f172a] py-2 px-1 rounded-2xl';
+            headerToggle.innerHTML = `
+                <button id="hamburgerBtn" class="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 shadow-sm flex items-center justify-center text-slate-700 dark:text-slate-200 border border-slate-200/60 dark:border-slate-600/40">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <span class="font-bold text-sm">PixelCraft</span>
+                <span class="text-[9px] font-medium text-blue-500 ml-auto bg-blue-50 dark:bg-blue-900/30 px-3 py-1 rounded-full">Mega</span>
+            `;
+            mainContent.prepend(headerToggle);
+            document.getElementById('hamburgerBtn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                drawer.classList.contains('open') ? closeDrawer() : openDrawer();
+            });
+            overlay.addEventListener('click', closeDrawer);
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  4.  GLOBAL STATE
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            const state = {
+                image: null,
+                fileName: '',
+                fileSize: 0,
+                fileFormat: '',
+                originalWidth: 0,
+                originalHeight: 0,
+                cropX: 0,
+                cropY: 0,
+                cropW: 0,
+                cropH: 0,
+                cropRatio: null,
+                cropInitialized: false,
+            };
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  5.  FILE LOADING
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            const dropzone = document.getElementById('dropzone');
+            const fileInput = document.getElementById('fileInput');
+            const fileInfo = document.getElementById('fileInfo');
+            const fileNameEl = document.getElementById('fileName');
+            const fileSizeEl = document.getElementById('fileSize');
+            const fileFormatEl = document.getElementById('fileFormat');
+            const fileDimsEl = document.getElementById('fileDims');
+
+            function loadImageFile(file) {
+                if (!file || !file.type.startsWith('image/')) {
+                    showToast('Please select a valid image file.', 2000);
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        state.image = img;
+                        state.fileName = file.name;
+                        state.fileSize = file.size;
+                        state.fileFormat = file.type.split('/')[1].toUpperCase();
+                        state.originalWidth = img.width;
+                        state.originalHeight = img.height;
+
+                        fileNameEl.textContent = file.name;
+                        fileSizeEl.textContent = (file.size / 1024).toFixed(1) + ' KB';
+                        fileFormatEl.textContent = state.fileFormat;
+                        fileDimsEl.textContent = img.width + ' × ' + img.height + ' px';
+                        fileInfo.classList.remove('hidden');
+
+                        if (typeof onImageLoadedForResize === 'function') onImageLoadedForResize(img.width, img.height);
+
+                        state.cropInitialized = false;
+                        state.cropX = 0;
+                        state.cropY = 0;
+                        state.cropW = img.width;
+                        state.cropH = img.height;
+
+                        if (currentModule === 'crop') setTimeout(initCrop, 100);
+                        if (currentModule === 'meme') setTimeout(renderMemePreview, 100);
+
+                        showToast('Loaded: ' + file.name, 2000);
+                    };
+                    img.onerror = function() { showToast('Failed to decode image. Try another file.', 2500); };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+
+            dropzone.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', function(e) {
+                if (this.files && this.files[0]) loadImageFile(this.files[0]);
+                this.value = '';
+            });
+            dropzone.addEventListener('dragover', (e) => { e.preventDefault();
+                dropzone.classList.add('dragover'); });
+            dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('dragover');
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) loadImageFile(e.dataTransfer.files[0]);
+            });
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  5b. HELPERS
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            const MIME_BY_FORMAT = { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+            const EXT_BY_FORMAT = { jpeg: 'jpg', png: 'png', webp: 'webp' };
+
+            function drawToCanvas(img, w, h, format) {
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                if (format === 'jpeg') { ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, w, h); }
+                ctx.drawImage(img, 0, 0, w, h);
+                return canvas;
+            }
+
+            function dataURLSizeKB(dataURL) { return Math.round((dataURL.length * 3) / 4) / 1024; }
+
+            function binarySearchQualityOnCanvas(canvas, format, targetKb, maxAttempts) {
+                maxAttempts = maxAttempts || 12;
+                const mime = MIME_BY_FORMAT[format] || 'image/jpeg';
+                let low = 5,
+                    high = 100,
+                    best = null,
+                    attempts = 0;
+                while (low <= high && attempts < maxAttempts) {
+                    attempts++;
+                    const mid = Math.floor((low + high) / 2);
+                    const dataUrl = canvas.toDataURL(mime, mid / 100);
+                    const kb = dataURLSizeKB(dataUrl);
+                    if (kb <= targetKb) { best = { dataUrl, kb, quality: mid };
+                        low = mid + 1; } else high = mid - 1;
+                }
+                if (!best) {
+                    const dataUrl = canvas.toDataURL(mime, 0.05);
+                    best = { dataUrl, kb: dataURLSizeKB(dataUrl), quality: 5 };
+                }
+                return best;
+            }
+
+            function triggerDownload(dataUrl, filename) {
+                const link = document.createElement('a');
+                link.download = filename;
+                link.href = dataUrl;
+                link.click();
+            }
+
+            // ── Parse numeric input (text inputs with inputmode=decimal) ──
+            function parseNumInput(el) {
+                const v = parseFloat(el.value.replace(/,/g, ''));
+                return isNaN(v) ? null : v;
+            }
+
+            function getNumInputVal(el, fallback) {
+                const v = parseNumInput(el);
+                return v !== null ? v : fallback;
+            }
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  6.  RESIZER
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            const resizeW = document.getElementById('resizeWidth');
+            const resizeH = document.getElementById('resizeHeight');
+            const lockAspect = document.getElementById('lockAspect');
+            const scalePercent = document.getElementById('scalePercent');
+            const scaleLabel = document.getElementById('scalePercentLabel');
+            const resizeBtn = document.getElementById('resizeBtn');
+            const widthLabel = document.getElementById('widthLabel');
+            const heightLabel = document.getElementById('heightLabel');
+            const dpiGroup = document.getElementById('dpiGroup');
+            const dpiInput = document.getElementById('dpiInput');
+            const pxEquivalentHint = document.getElementById('pxEquivalentHint');
+            const percentEquivalentHint = document.getElementById('percentEquivalentHint');
+            const resizeOutputFormat = document.getElementById('resizeOutputFormat');
+            const resizeTargetSize = document.getElementById('resizeTargetSize');
+
+            let resizeMode = 'exact';
+            document.querySelectorAll('#resizeModeTabs .seg-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    resizeMode = this.dataset.mode;
+                    document.querySelectorAll('#resizeModeTabs .seg-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    document.querySelectorAll('.resize-mode-panel').forEach(p => {
+                        p.classList.toggle('active', p.dataset.modePanel === resizeMode);
+                    });
+                });
+            });
+
+            let currentUnit = 'px';
+            let pxWidth = 800,
+                pxHeight = 600;
+            let aspectRatio = pxWidth / pxHeight;
+
+            function pxToUnit(px, unit, dpi) {
+                if (unit === 'px') return px;
+                if (unit === 'in') return px / dpi;
+                if (unit === 'cm') return (px / dpi) * 2.54;
+                if (unit === 'mm') return (px / dpi) * 25.4;
+                return px;
+            }
+
+            function unitToPx(value, unit, dpi) {
+                if (unit === 'px') return value;
+                if (unit === 'in') return value * dpi;
+                if (unit === 'cm') return (value / 2.54) * dpi;
+                if (unit === 'mm') return (value / 25.4) * dpi;
+                return value;
+            }
+
+            function refreshExactFieldsFromPx() {
+                const dpi = getNumInputVal(dpiInput, 300);
+                const decimals = currentUnit === 'px' ? 0 : 2;
+                const wVal = pxToUnit(pxWidth, currentUnit, dpi);
+                const hVal = pxToUnit(pxHeight, currentUnit, dpi);
+                resizeW.value = wVal.toFixed(decimals);
+                resizeH.value = hVal.toFixed(decimals);
+                pxEquivalentHint.textContent = currentUnit === 'px' ?
+                    `= ${pxWidth} × ${pxHeight} px` :
+                    `= ${Math.round(pxWidth)} × ${Math.round(pxHeight)} px at ${dpi} DPI`;
+            }
+
+            document.querySelectorAll('#unitChips .unit-chip').forEach(chip => {
+                chip.addEventListener('click', function() {
+                    currentUnit = this.dataset.unit;
+                    document.querySelectorAll('#unitChips .unit-chip').forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                    dpiGroup.style.display = currentUnit === 'px' ? 'none' : 'block';
+                    const unitLabel = currentUnit === 'px' ? 'px' : currentUnit;
+                    widthLabel.textContent = `Width (${unitLabel})`;
+                    heightLabel.textContent = `Height (${unitLabel})`;
+                    refreshExactFieldsFromPx();
+                });
+            });
+
+            dpiInput.addEventListener('input', refreshExactFieldsFromPx);
+
+            function updatePxFromExact() {
+                const dpi = getNumInputVal(dpiInput, 300);
+                const wVal = getNumInputVal(resizeW, 1);
+                const hVal = getNumInputVal(resizeH, 1);
+                if (wVal > 0 && hVal > 0) {
+                    pxWidth = Math.max(1, Math.round(unitToPx(wVal, currentUnit, dpi)));
+                    pxHeight = Math.max(1, Math.round(unitToPx(hVal, currentUnit, dpi)));
+                    if (lockAspect.checked) {
+                        aspectRatio = pxWidth / pxHeight;
+                    } else {
+                        aspectRatio = pxWidth / pxHeight;
+                    }
+                    refreshExactFieldsFromPx();
+                }
+            }
+
+            resizeW.addEventListener('input', updatePxFromExact);
+            resizeH.addEventListener('input', updatePxFromExact);
+
+            scalePercent.addEventListener('input', function() {
+                const p = parseInt(this.value);
+                scaleLabel.textContent = p + '%';
+                if (state.image) {
+                    const newW = Math.round(state.originalWidth * p / 100);
+                    const newH = Math.round(state.originalHeight * p / 100);
+                    percentEquivalentHint.textContent = `= ${newW} × ${newH} px`;
+                }
+            });
+
+            const SOCIAL_PRESETS = [
+                { group: 'Instagram', items: [
+                    { name: 'Square Post', w: 1080, h: 1080 },
+                    { name: 'Portrait Post', w: 1080, h: 1350 },
+                    { name: 'Story / Reel', w: 1080, h: 1920 },
+                ] },
+                { group: 'Facebook', items: [
+                    { name: 'Feed Post', w: 1200, h: 630 },
+                    { name: 'Cover Photo', w: 820, h: 312 },
+                    { name: 'Profile Picture', w: 170, h: 170 },
+                ] },
+                { group: 'X (Twitter)', items: [
+                    { name: 'Post Image', w: 1600, h: 900 },
+                    { name: 'Header', w: 1500, h: 500 },
+                ] },
+                { group: 'YouTube', items: [
+                    { name: 'Thumbnail', w: 1280, h: 720 },
+                    { name: 'Channel Banner', w: 2560, h: 1440 },
+                ] },
+                { group: 'LinkedIn', items: [
+                    { name: 'Feed Post', w: 1200, h: 627 },
+                    { name: 'Cover Banner', w: 1584, h: 396 },
+                ] },
+                { group: 'WhatsApp', items: [
+                    { name: 'Profile Photo', w: 500, h: 500 },
+                    { name: 'Status', w: 1080, h: 1920 },
+                ] },
+                { group: 'Pinterest', items: [
+                    { name: 'Standard Pin', w: 1000, h: 1500 },
+                ] },
+            ];
+
+            const socialPresetContainer = document.getElementById('socialPresetContainer');
+            let activeSocialBtn = null;
+            SOCIAL_PRESETS.forEach(group => {
+                const label = document.createElement('div');
+                label.className = 'social-group-label';
+                label.textContent = group.group;
+                socialPresetContainer.appendChild(label);
+                const grid = document.createElement('div');
+                grid.className = 'preset-grid';
+                group.items.forEach(item => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'social-preset-btn';
+                    btn.innerHTML =
+                        `<span class="name">${item.name}</span><span class="dims">${item.w} × ${item.h} px</span>`;
+                    btn.addEventListener('click', function() {
+                        pxWidth = item.w;
+                        pxHeight = item.h;
+                        aspectRatio = pxWidth / pxHeight;
+                        currentUnit = 'px';
+                        refreshExactFieldsFromPx();
+                        if (activeSocialBtn) activeSocialBtn.classList.remove('active');
+                        this.classList.add('active');
+                        activeSocialBtn = this;
+                        showToast(`Selected ${group.group} — ${item.name} (${item.w}×${item.h})`, 2000);
+                    });
+                    grid.appendChild(btn);
+                });
+                socialPresetContainer.appendChild(grid);
+            });
+
+            function wireWeightToggle(containerEl) {
+                let unit = 'KB';
+                containerEl.querySelectorAll('button').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        unit = this.dataset.weightUnit;
+                        containerEl.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                    });
+                });
+                return () => unit;
+            }
+            const getResizeWeightUnit = wireWeightToggle(document.getElementById('resizeWeightToggle'));
+
+            function onImageLoadedForResize(imgW, imgH) {
+                pxWidth = imgW;
+                pxHeight = imgH;
+                aspectRatio = pxWidth / pxHeight;
+                if (activeSocialBtn) { activeSocialBtn.classList.remove('active');
+                    activeSocialBtn = null; }
+                refreshExactFieldsFromPx();
+                scalePercent.value = 100;
+                scaleLabel.textContent = '100%';
+                percentEquivalentHint.textContent = `= ${imgW} × ${imgH} px`;
+            }
+
+            resizeBtn.addEventListener('click', function() {
+                if (!state.image) { showToast('Load an image first.', 2000); return; }
+                let w, h;
+                if (resizeMode === 'percent') {
+                    const p = parseInt(scalePercent.value) || 100;
+                    w = Math.round(state.originalWidth * p / 100);
+                    h = Math.round(state.originalHeight * p / 100);
+                } else {
+                    w = pxWidth;
+                    h = pxHeight;
+                }
+                if (w < 1 || h < 1) { showToast('Invalid dimensions.', 2000); return; }
+                const format = resizeOutputFormat.value;
+                const canvas = drawToCanvas(state.image, w, h, format);
+                const ext = EXT_BY_FORMAT[format];
+                const targetRaw = parseNumInput(resizeTargetSize);
+                const wantsTarget = targetRaw !== null && targetRaw > 0 && format !== 'png';
+                if (wantsTarget) {
+                    const unit = getResizeWeightUnit();
+                    const targetKb = unit === 'MB' ? targetRaw * 1024 : targetRaw;
+                    const result = binarySearchQualityOnCanvas(canvas, format, targetKb, 12);
+                    triggerDownload(result.dataUrl, 'resized_' + (state.fileName ? state.fileName.replace(/\.[^.]+$/, '') :
+                        'image') + '.' + ext);
+                    showToast(`Resized to ${w}×${h}, ~${result.kb.toFixed(1)} KB at ${result.quality}% quality`, 3000);
+                } else {
+                    const mime = MIME_BY_FORMAT[format];
+                    const quality = format === 'png' ? 1 : 0.92;
+                    const dataUrl = canvas.toDataURL(mime, quality);
+                    triggerDownload(dataUrl, 'resized_' + (state.fileName ? state.fileName.replace(/\.[^.]+$/, '') :
+                        'image') + '.' + ext);
+                    showToast(`Resized to ${w} × ${h} px`, 2000);
+                }
+            });
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  7.  CROP ENGINE (fixed)
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            const cropCanvas = document.getElementById('cropCanvas');
+            const cropCtx = cropCanvas.getContext('2d');
+            const cropBox = document.getElementById('cropBox');
+            const cropContainer = document.getElementById('cropContainer');
+            let cropDragData = null;
+
+            // Attach events directly to crop box and handles
+            function attachCropEvents() {
+                const box = cropBox;
+                const handles = box.querySelectorAll('.handle');
+                const els = [box, ...handles];
+                els.forEach(el => {
+                    el.removeEventListener('mousedown', onCropPointerDown);
+                    el.removeEventListener('touchstart', onCropPointerDown);
+                    el.addEventListener('mousedown', onCropPointerDown);
+                    el.addEventListener('touchstart', onCropPointerDown, { passive: false });
+                });
+            }
+
+            function onCropPointerDown(e) {
+                if (!state.cropInitialized || !state.image) return;
+                const target = e.target.closest ? e.target.closest('.handle') : null;
+                const pos = getCropEventPos(e);
+                const cx = state.cropX,
+                    cy = state.cropY,
+                    cw = state.cropW,
+                    ch = state.cropH;
+
+                if (target) {
+                    const dir = target.dataset.handle;
+                    cropDragData = { type: 'resize', dir, startX: pos.x, startY: pos.y, origX: cx, origY: cy, origW: cw,
+                        origH: ch };
+                    e.preventDefault();
+                    return;
+                }
+
+                // Check if inside box (move)
+                if (pos.x >= cx && pos.x <= cx + cw && pos.y >= cy && pos.y <= cy + ch) {
+                    cropDragData = { type: 'move', startX: pos.x, startY: pos.y, origX: cx, origY: cy };
+                    e.preventDefault();
+                }
+            }
+
+            function getCropEventPos(e) {
+                const rect = cropCanvas.getBoundingClientRect();
+                const scaleX = cropCanvas.width / rect.width;
+                const scaleY = cropCanvas.height / rect.height;
+                let clientX, clientY;
+                if (e.touches) {
+                    clientX = e.touches[0].clientX;
+                    clientY = e.touches[0].clientY;
+                    e.preventDefault();
+                } else {
+                    clientX = e.clientX;
+                    clientY = e.clientY;
+                }
+                return {
+                    x: (clientX - rect.left) * scaleX,
+                    y: (clientY - rect.top) * scaleY
+                };
+            }
+
+            function moveCropDrag(e) {
+                if (!cropDragData || !state.cropInitialized) return;
+                const pos = getCropEventPos(e);
+                const cw = cropCanvas.width,
+                    ch = cropCanvas.height;
+
+                if (cropDragData.type === 'move') {
+                    let dx = pos.x - cropDragData.startX;
+                    let dy = pos.y - cropDragData.startY;
+                    let newX = Math.max(0, Math.min(cw - state.cropW, cropDragData.origX + dx));
+                    let newY = Math.max(0, Math.min(ch - state.cropH, cropDragData.origY + dy));
+                    state.cropX = newX;
+                    state.cropY = newY;
+                } else if (cropDragData.type === 'resize') {
+                    const dir = cropDragData.dir;
+                    let newX = cropDragData.origX,
+                        newY = cropDragData.origY,
+                        newW = cropDragData.origW,
+                        newH = cropDragData.origH;
+                    const dx = pos.x - cropDragData.startX;
+                    const dy = pos.y - cropDragData.startY;
+
+                    if (dir.includes('e')) newW = Math.max(30, cropDragData.origW + dx);
+                    if (dir.includes('w')) { newX = Math.max(0, cropDragData.origX + dx);
+                        newW = Math.max(30, cropDragData.origW - dx); }
+                    if (dir.includes('s')) newH = Math.max(30, cropDragData.origH + dy);
+                    if (dir.includes('n')) { newY = Math.max(0, cropDragData.origY + dy);
+                        newH = Math.max(30, cropDragData.origH - dy); }
+
+                    // Aspect ratio constraint (if any)
+                    const ratio = state.cropRatio;
+                    if (ratio && ratio !== 'free') {
+                        const parts = ratio.split(':');
+                        const ar = parseFloat(parts[0]) / parseFloat(parts[1]);
+                        if (dir.includes('e') || dir.includes('w')) {
+                            newH = newW / ar;
+                            if (newH < 30) { newH = 30;
+                                newW = newH * ar; }
+                            if (dir.includes('n')) newY = cropDragData.origY + (cropDragData.origH - newH);
+                        } else {
+                            newW = newH * ar;
+                            if (newW < 30) { newW = 30;
+                                newH = newW / ar; }
+                            if (dir.includes('w')) newX = cropDragData.origX + (cropDragData.origW - newW);
+                        }
+                    }
+
+                    if (newX < 0) { newW += newX;
+                        newX = 0; }
+                    if (newY < 0) { newH += newY;
+                        newY = 0; }
+                    if (newX + newW > cw) newW = cw - newX;
+                    if (newY + newH > ch) newH = ch - newY;
+                    newW = Math.max(30, newW);
+                    newH = Math.max(30, newH);
+
+                    state.cropX = Math.round(newX);
+                    state.cropY = Math.round(newY);
+                    state.cropW = Math.round(newW);
+                    state.cropH = Math.round(newH);
+                }
+
+                updateCropBoxUI();
+                drawCropOverlay();
+                e.preventDefault();
+            }
+
+            function endCropDrag() { cropDragData = null; }
+
+            document.addEventListener('mousemove', moveCropDrag);
+            document.addEventListener('mouseup', endCropDrag);
+            document.addEventListener('touchmove', moveCropDrag, { passive: false });
+            document.addEventListener('touchend', endCropDrag);
+
+            function initCrop() {
+                if (!state.image) {
+                    cropCanvas.width = 400;
+                    cropCanvas.height = 300;
+                    cropCtx.fillStyle = '#e2e8f0';
+                    cropCtx.fillRect(0, 0, 400, 300);
+                    cropCtx.fillStyle = '#94a3b8';
+                    cropCtx.font = '16px Inter';
+                    cropCtx.textAlign = 'center';
+                    cropCtx.fillText('Load an image first', 200, 150);
+                    cropBox.style.display = 'none';
+                    state.cropInitialized = false;
+                    return;
+                }
+
+                const img = state.image;
+                const containerRect = cropContainer.getBoundingClientRect();
+                const maxW = containerRect.width - 4 || 600;
+                const maxH = Math.min(containerRect.height - 4 || 400, window.innerHeight * 0.5);
+
+                let displayW = img.width,
+                    displayH = img.height;
+                if (displayW > maxW) { const r = maxW / displayW;
+                    displayW = maxW;
+                    displayH = displayH * r; }
+                if (displayH > maxH) { const r = maxH / displayH;
+                    displayH = maxH;
+                    displayW = displayW * r; }
+                displayW = Math.floor(displayW);
+                displayH = Math.floor(displayH);
+
+                cropCanvas.width = displayW;
+                cropCanvas.height = displayH;
+                cropCtx.clearRect(0, 0, displayW, displayH);
+                cropCtx.drawImage(img, 0, 0, displayW, displayH);
+
+                const pad = 20;
+                const cw = Math.max(100, displayW - pad * 2);
+                const ch = Math.max(100, displayH - pad * 2);
+                state.cropX = (displayW - cw) / 2;
+                state.cropY = (displayH - ch) / 2;
+                state.cropW = cw;
+                state.cropH = ch;
+                state.cropInitialized = true;
+
+                // Default to free
+                if (!state.cropRatio) state.cropRatio = 'free';
+                updateCropBoxUI();
+                cropBox.style.display = 'block';
+                drawCropOverlay();
+                attachCropEvents();
+            }
+
+            function updateCropBoxUI() {
+                cropBox.style.left = state.cropX + 'px';
+                cropBox.style.top = state.cropY + 'px';
+                cropBox.style.width = state.cropW + 'px';
+                cropBox.style.height = state.cropH + 'px';
+            }
+
+            function drawCropOverlay() {
+                if (!state.image || !state.cropInitialized) return;
+                const w = cropCanvas.width,
+                    h = cropCanvas.height;
+                cropCtx.clearRect(0, 0, w, h);
+                cropCtx.drawImage(state.image, 0, 0, w, h);
+                const cx = state.cropX,
+                    cy = state.cropY,
+                    cw = state.cropW,
+                    ch = state.cropH;
+                cropCtx.fillStyle = 'rgba(0,0,0,0.45)';
+                cropCtx.fillRect(0, 0, w, cy);
+                cropCtx.fillRect(0, cy + ch, w, h - cy - ch);
+                cropCtx.fillRect(0, cy, cx, ch);
+                cropCtx.fillRect(cx + cw, cy, w - cx - cw, ch);
+                cropCtx.strokeStyle = '#3b82f6';
+                cropCtx.lineWidth = 2.5;
+                cropCtx.strokeRect(cx, cy, cw, ch);
+                const s = 14;
+                cropCtx.strokeStyle = '#3b82f6';
+                cropCtx.lineWidth = 3;
+                [
+                    [cx, cy, 1, 1],
+                    [cx + cw, cy, -1, 1],
+                    [cx, cy + ch, 1, -1],
+                    [cx + cw, cy + ch, -1, -1]
+                ].forEach(([x, y, dx, dy]) => {
+                    cropCtx.beginPath();
+                    cropCtx.moveTo(x + dx * s, y);
+                    cropCtx.lineTo(x, y);
+                    cropCtx.lineTo(x, y + dy * s);
+                    cropCtx.stroke();
+                });
+            }
+
+            // Crop presets
+            document.querySelectorAll('.crop-preset').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const ratio = this.dataset.ratio;
+                    state.cropRatio = ratio === 'free' ? null : ratio;
+                    document.querySelectorAll('.crop-preset').forEach(b => {
+                        b.classList.remove('bg-blue-100', 'dark:bg-blue-900/30');
+                    });
+                    this.classList.add('bg-blue-100', 'dark:bg-blue-900/30');
+                    if (ratio !== 'free' && state.cropInitialized) {
+                        const parts = ratio.split(':');
+                        const ar = parseFloat(parts[0]) / parseFloat(parts[1]);
+                        let cw = state.cropW,
+                            ch = state.cropH;
+                        if (cw / ch > ar) {
+                            const newW = ch * ar;
+                            state.cropX = state.cropX + (cw - newW) / 2;
+                            state.cropW = newW;
+                        } else {
+                            const newH = cw / ar;
+                            state.cropY = state.cropY + (ch - newH) / 2;
+                            state.cropH = newH;
+                        }
+                        updateCropBoxUI();
+                        drawCropOverlay();
+                    }
+                    showToast('Aspect: ' + (ratio === 'free' ? 'Free' : ratio), 1500);
+                });
+            });
+
+            // Crop action
+            document.getElementById('cropBtn').addEventListener('click', function() {
+                if (!state.image || !state.cropInitialized) { showToast('Load an image first.', 2000); return; }
+                const cx = Math.round(state.cropX),
+                    cy = Math.round(state.cropY),
+                    cw = Math.round(state.cropW),
+                    ch = Math.round(state.cropH);
+                if (cw < 5 || ch < 5) { showToast('Crop area too small.', 2000); return; }
+                const scaleX = state.originalWidth / cropCanvas.width;
+                const scaleY = state.originalHeight / cropCanvas.height;
+                const srcX = Math.round(cx * scaleX),
+                    srcY = Math.round(cy * scaleY);
+                const srcW = Math.round(cw * scaleX),
+                    srcH = Math.round(ch * scaleY);
+                const canvas = document.createElement('canvas');
+                canvas.width = srcW;
+                canvas.height = srcH;
+                const ctx = canvas.getContext('2d');
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(state.image, srcX, srcY, srcW, srcH, 0, 0, srcW, srcH);
+                const link = document.createElement('a');
+                link.download = 'cropped_' + (state.fileName || 'image.png');
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('Cropped ' + srcW + '×' + srcH, 2000);
+            });
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  8.  COMPRESSOR
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            const qualitySlider = document.getElementById('qualitySlider');
+            const qualityLabel = document.getElementById('qualityLabel');
+            const targetKb = document.getElementById('targetKb');
+            const compressBtn = document.getElementById('compressBtn');
+            const compressStrictBtn = document.getElementById('compressStrictBtn');
+            const getCompressWeightUnit = wireWeightToggle(document.getElementById('compressWeightToggle'));
+
+            qualitySlider.addEventListener('input', function() { qualityLabel.textContent = this.value + '%'; });
+
+            function compressImage(quality, format = 'jpeg') {
+                if (!state.image) return null;
+                const canvas = document.createElement('canvas');
+                canvas.width = state.originalWidth;
+                canvas.height = state.originalHeight;
+                const ctx = canvas.getContext('2d');
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                if (format === 'jpeg') { ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height); }
+                ctx.drawImage(state.image, 0, 0);
+                const mime = format === 'jpeg' ? 'image/jpeg' : format === 'webp' ? 'image/webp' : 'image/png';
+                return canvas.toDataURL(mime, quality / 100);
+            }
+
+            compressBtn.addEventListener('click', function() {
+                if (!state.image) { showToast('Load an image first.', 2000); return; }
+                const q = parseInt(qualitySlider.value) || 85;
+                const dataUrl = compressImage(q, 'jpeg');
+                if (!dataUrl) return;
+                const kb = dataURLSizeKB(dataUrl);
+                triggerDownload(dataUrl, 'compressed_' + (state.fileName || 'image.jpg'));
+                showToast('Compressed ~' + kb.toFixed(1) + ' KB at ' + q + '%', 2500);
+            });
+
+            function binarySearchCompression(targetKbLimit) {
+                let low = 5,
+                    high = 100,
+                    best = null,
+                    attempts = 0;
+                const maxAttempts = 15;
+                while (low <= high && attempts < maxAttempts) {
+                    attempts++;
+                    const mid = Math.floor((low + high) / 2);
+                    const dataUrl = compressImage(mid, 'jpeg');
+                    if (!dataUrl) continue;
+                    const kb = dataURLSizeKB(dataUrl);
+                    if (kb <= targetKbLimit) { best = { dataUrl, kb, quality: mid };
+                        low = mid + 1; } else high = mid - 1;
+                }
+                if (!best) {
+                    const dataUrl = compressImage(5, 'jpeg');
+                    if (dataUrl) { const kb = dataURLSizeKB(dataUrl); if (kb <= targetKbLimit) best = { dataUrl, kb,
+                            quality: 5 }; }
+                }
+                return best;
+            }
+
+            compressStrictBtn.addEventListener('click', function() {
+                if (!state.image) { showToast('Load an image first.', 2000); return; }
+                const rawTarget = parseNumInput(targetKb);
+                if (rawTarget === null || rawTarget <= 0) { showToast('Enter a valid target size.', 2000); return; }
+                const target = getCompressWeightUnit() === 'MB' ? rawTarget * 1024 : rawTarget;
+                const btn = this;
+                const origText = btn.innerHTML;
+                btn.innerHTML = '<span class="spinner"></span> Processing...';
+                btn.disabled = true;
+                setTimeout(() => {
+                    try {
+                        const result = binarySearchCompression(target);
+                        if (result) {
+                            triggerDownload(result.dataUrl, 'compressed_target_' + (state.fileName || 'image.jpg'));
+                            showToast('Target hit: ~' + result.kb.toFixed(1) + ' KB at ' + result.quality + '%',
+                            3000);
+                        } else {
+                            showToast('Could not reach target. Try a higher limit.', 2500);
+                        }
+                    } catch (e) { showToast('Error during compression.', 2000); }
+                    btn.innerHTML = origText;
+                    btn.disabled = false;
+                }, 100);
+            });
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  9.  CONVERTER
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            const convertFormat = document.getElementById('convertFormat');
+            const convertHint = document.getElementById('convertHint');
+            const convertBtn = document.getElementById('convertBtn');
+
+            convertFormat.addEventListener('change', function() {
+                convertHint.classList.toggle('hidden', this.value !== 'jpeg');
+            });
+
+            convertBtn.addEventListener('click', function() {
+                if (!state.image) { showToast('Load an image first.', 2000); return; }
+                const format = convertFormat.value;
+                const mime = format === 'jpeg' ? 'image/jpeg' : format === 'webp' ? 'image/webp' : 'image/png';
+                const ext = format === 'jpeg' ? 'jpg' : format;
+                const canvas = document.createElement('canvas');
+                canvas.width = state.originalWidth;
+                canvas.height = state.originalHeight;
+                const ctx = canvas.getContext('2d');
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                if (format === 'jpeg') { ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height); }
+                ctx.drawImage(state.image, 0, 0);
+                const quality = format === 'png' ? 1 : 0.92;
+                const dataUrl = canvas.toDataURL(mime, quality);
+                const baseName = state.fileName ? state.fileName.replace(/\.[^.]+$/, '') : 'image';
+                triggerDownload(dataUrl, baseName + '.' + ext);
+                showToast('Converted to ' + format.toUpperCase(), 2000);
+            });
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  10. MEME
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            const memeCanvas = document.getElementById('memeCanvas');
+            const memeCtx = memeCanvas.getContext('2d');
+            const memeTop = document.getElementById('memeTop');
+            const memeBottom = document.getElementById('memeBottom');
+            const memeBtn = document.getElementById('memeBtn');
+
+            function renderMemePreview() {
+                if (!state.image) {
+                    memeCanvas.width = 500;
+                    memeCanvas.height = 300;
+                    memeCtx.fillStyle = '#1e293b';
+                    memeCtx.fillRect(0, 0, 500, 300);
+                    memeCtx.fillStyle = '#94a3b8';
+                    memeCtx.font = '18px Inter';
+                    memeCtx.textAlign = 'center';
+                    memeCtx.fillText('Load an image first', 250, 155);
+                    return;
+                }
+                const img = state.image;
+                const container = memeCanvas.parentElement;
+                const maxW = container.clientWidth - 4 || 500;
+                const maxH = Math.min(container.clientHeight - 4 || 400, window.innerHeight * 0.4);
+                let dispW = img.width,
+                    dispH = img.height;
+                if (dispW > maxW) { const r = maxW / dispW;
+                    dispW = maxW;
+                    dispH = dispH * r; }
+                if (dispH > maxH) { const r = maxH / dispH;
+                    dispH = maxH;
+                    dispW = dispW * r; }
+                dispW = Math.floor(dispW);
+                dispH = Math.floor(dispH);
+                memeCanvas.width = dispW;
+                memeCanvas.height = dispH;
+                memeCtx.clearRect(0, 0, dispW, dispH);
+                memeCtx.drawImage(img, 0, 0, dispW, dispH);
+
+                const topText = memeTop.value.toUpperCase() || 'TOP TEXT';
+                const bottomText = memeBottom.value.toUpperCase() || 'BOTTOM TEXT';
+                const fontSize = Math.max(18, dispW / 14);
+                memeCtx.textAlign = 'center';
+                memeCtx.textBaseline = 'top';
+                memeCtx.font = 'bold ' + fontSize + 'px Impact, "Arial Black", sans-serif';
+                memeCtx.lineJoin = 'round';
+
+                function drawCaption(text, yPos) {
+                    const lineHeight = fontSize * 1.15;
+                    const maxWidth = dispW * 0.92;
+                    const words = text.split(' ');
+                    let lines = [],
+                        current = '';
+                    for (let w of words) {
+                        const test = current ? current + ' ' + w : w;
+                        if (memeCtx.measureText(test).width < maxWidth) { current = test; } else {
+                            if (current) lines.push(current);
+                            current = w;
+                        }
+                    }
+                    if (current) lines.push(current);
+                    if (lines.length === 0) lines = [text];
+                    const totalH = lines.length * lineHeight;
+                    let startY = yPos === 0 ? fontSize * 0.3 : dispH - totalH - fontSize * 0.3;
+                    for (let i = 0; i < lines.length; i++) {
+                        const ly = startY + i * lineHeight;
+                        memeCtx.lineWidth = fontSize * 0.12;
+                        memeCtx.strokeStyle = '#000';
+                        memeCtx.strokeText(lines[i], dispW / 2, ly);
+                        memeCtx.fillStyle = '#fff';
+                        memeCtx.fillText(lines[i], dispW / 2, ly);
+                    }
+                }
+                drawCaption(topText, 0);
+                drawCaption(bottomText, dispH);
+            }
+
+            memeTop.addEventListener('input', renderMemePreview);
+            memeBottom.addEventListener('input', renderMemePreview);
+
+            memeBtn.addEventListener('click', function() {
+                if (!state.image) { showToast('Load an image first.', 2000); return; }
+                renderMemePreview();
+                const baseName = state.fileName ? state.fileName.replace(/\.[^.]+$/, '') : 'meme';
+                triggerDownload(memeCanvas.toDataURL('image/png'), baseName + '_meme.png');
+                showToast('Meme generated!', 2000);
+            });
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  11. RESIZE HANDLING
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            let resizeTimer;
+            window.addEventListener('resize', function() {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => {
+                    if (currentModule === 'crop' && state.image) initCrop();
+                    if (currentModule === 'meme' && state.image) renderMemePreview();
+                }, 200);
+            });
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  12. INIT
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            navigateTo('load');
+            window.__pixelcraft = { state };
+
+            console.log('🖼️ PixelCraft Mega Studio ready!');
+        })();
+    </script>
+</body>
+</html>
